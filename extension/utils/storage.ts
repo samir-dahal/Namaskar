@@ -56,6 +56,35 @@ export interface DailyCache {
   cachedAt: number;
 }
 
+export interface CalendarEvent {
+  en: string;
+  ne: string;
+  pub: boolean;
+  type: string;
+}
+
+export interface CalendarMonth {
+  y: number;
+  m: number;
+  n: string;
+  nn: string;
+  days: number;
+  start: number;
+  en_start: string;
+  events: Record<string, CalendarEvent[]>;
+}
+
+export interface CalendarResponse {
+  generated_at: string;
+  cache_ttl_seconds: number;
+  months: CalendarMonth[];
+}
+
+export interface CalendarCache {
+  data: CalendarResponse;
+  cachedAt: number;
+}
+
 export const userSettings = storage.defineItem<UserSettings>(
   "local:userSettings",
   {
@@ -77,6 +106,11 @@ export const dailyCache = storage.defineItem<DailyCache | null>(
   {
     fallback: null,
   },
+);
+
+export const calendarCache = storage.defineItem<CalendarCache | null>(
+  'local:calendarCache',
+  { fallback: null },
 );
 
 export const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour

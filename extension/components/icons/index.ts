@@ -1,5 +1,6 @@
 export { RefreshIcon } from './RefreshIcon';
 export { SettingsIcon } from './SettingsIcon';
+export { CalendarIcon } from './CalendarIcon';
 export { SunIcon } from './SunIcon';
 export { MoonIcon } from './MoonIcon';
 export { CloudIcon } from './CloudIcon';

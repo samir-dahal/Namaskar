@@ -100,6 +100,10 @@ public class BackgroundPhotoService
     /// </summary>
     public async Task<BackgroundPhotoData> GetDailyPhotoAsync()
     {
+#if DEBUG
+        await Task.CompletedTask;
+        return Fallback;
+#else
         var nst      = GetNepalTime();
         var cacheKey = $"pexels:photo:{nst:yyyy-MM-dd}";
 
@@ -121,6 +125,7 @@ public class BackgroundPhotoService
         {
             InFlight.TryRemove(cacheKey, out _);
         }
+#endif
     }
 
     private async Task<BackgroundPhotoData> FetchAndCacheDailyPhotoAsync(DateTime nst, string cacheKey)

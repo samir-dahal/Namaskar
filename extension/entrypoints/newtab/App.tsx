@@ -3,6 +3,7 @@ import { GlassCard } from '../../components/GlassCard';
 import { BottomBar } from '../../components/BottomBar';
 import { WeatherWidget } from '../../components/WeatherWidget';
 import { SetupOverlay } from '../../components/SetupOverlay';
+import { CalendarWidget } from '../../components/CalendarWidget';
 import {
   userSettings,
   dailyCache,
@@ -24,6 +25,7 @@ export default function App() {
   const [isOffline, setIsOffline] = useState(false);
   const [bgReady, setBgReady] = useState(false);
   const [greeting] = useState(getGreeting);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   // Preload background image and apply it to the document
   const applyBackground = useCallback((url: string) => {
@@ -156,6 +158,15 @@ export default function App() {
         />
       </div>
 
+      {/* Calendar widget — anchored above bottom-right buttons */}
+      <CalendarWidget
+        isOpen={isCalendarOpen}
+        onClose={() => setIsCalendarOpen(false)}
+        todayYear={dailyData?.nepali_date.year ?? 0}
+        todayMonth={dailyData?.nepali_date.month ?? 0}
+        todayDay={dailyData?.nepali_date.day ?? 0}
+      />
+
       {/* Bottom bar — attribution left, buttons right */}
       <BottomBar
         location={bg?.location ?? ''}
@@ -165,6 +176,8 @@ export default function App() {
         isRefreshing={appState === 'refreshing'}
         isOffline={isOffline}
         onRefresh={handleRefresh}
+        isCalendarOpen={isCalendarOpen}
+        onCalendarToggle={() => setIsCalendarOpen(o => !o)}
       />
 
       {/* First-run setup */}

@@ -1,4 +1,4 @@
-import { RefreshIcon, SettingsIcon } from './icons';
+import { RefreshIcon, SettingsIcon, CalendarIcon } from './icons';
 
 interface BottomBarProps {
   location: string;
@@ -8,6 +8,8 @@ interface BottomBarProps {
   isRefreshing: boolean;
   isOffline: boolean;
   onRefresh: () => void;
+  isCalendarOpen: boolean;
+  onCalendarToggle: () => void;
 }
 
 export function BottomBar({
@@ -18,6 +20,8 @@ export function BottomBar({
   isRefreshing,
   isOffline,
   onRefresh,
+  isCalendarOpen,
+  onCalendarToggle,
 }: BottomBarProps) {
   const optionsUrl = browser.runtime.getURL('/options.html');
 
@@ -53,6 +57,15 @@ export function BottomBar({
           aria-label="Refresh"
         >
           <RefreshIcon size={16} />
+        </button>
+        <button
+          className={`icon-btn${isCalendarOpen ? ' icon-btn--active' : ''}`}
+          onClick={onCalendarToggle}
+          title="Calendar"
+          aria-label="Toggle calendar"
+          aria-pressed={isCalendarOpen}
+        >
+          <CalendarIcon size={16} />
         </button>
         <a
           href={optionsUrl}

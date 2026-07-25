@@ -24,6 +24,7 @@ var pexelsApiKey = builder.Configuration["Pexels:ApiKey"]
     ?? throw new InvalidOperationException("Pexels:ApiKey is not configured.");
 builder.Services.AddSingleton(new PexelsClient(pexelsApiKey));
 builder.Services.AddSingleton<BackgroundPhotoService>();
+builder.Services.AddSingleton<CalendarService>();
 builder.Services.AddScoped<NepaliDateService>();
 
 // Named HttpClient for the Open-Meteo weather proxy
@@ -84,10 +85,13 @@ app.UseHttpsRedirection();
 #endif
 app.UseStaticFiles();
 app.UseCors();
+#if !DEBUG
 app.UseRateLimiter();
+#endif
 
 // ── Endpoints ────────────────────────────────────────────────────────────
 DailyEndpoint.Map(app);
+CalendarEndpoint.Map(app);
 BackgroundEndpoint.Map(app);
 WeatherEndpoint.Map(app);
 HealthEndpoint.Map(app);

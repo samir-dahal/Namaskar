@@ -1,10 +1,10 @@
 {
   "name": "namaskar",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "private": true,
   "scripts": {
-    "dev": "wxt dev",
-    "dev:firefox": "wxt dev --browser firefox",
+    "dev": "wxt --browser edge",
+    "dev:firefox": "wxt --browser firefox",
     "build": "wxt build",
     "build:firefox": "wxt build --browser firefox",
     "zip": "wxt zip",
