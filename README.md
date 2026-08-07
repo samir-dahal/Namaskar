@@ -27,3 +27,16 @@ Every time you open a tab, you're greeted with a beautiful landscape photo from 
 ### Available on Chrome Web Store
 Simply [download](https://chromewebstore.google.com/detail/mikgnlcidggkkkpjcjngihcgelmfgjim) from extension store and you're all done!
 <img width="640" height="400" alt="image" src="https://github.com/user-attachments/assets/f06c1bba-08ef-4e41-8480-b474a14a8888" />
+
+### Windows Extension
+
+This is a non-interactive widget that stays on your desktop without overlaying on top of your other active applications or windows. It remains visible even when you press Windows + D.
+
+You can:
+- Position the widget using a dedicated settings window
+- Change the display language
+- Add weather locations of your choice by entering latitude/longitude coordinates and a display name for your city
+- Control blur radius
+- Transparent background
+<img width="880" height="752" alt="image" src="https://github.com/user-attachments/assets/2a124423-5618-4be7-b20a-e582e739afc7" />
+
