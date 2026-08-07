@@ -6,7 +6,7 @@ using PexelsDotNetSDK.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+//builder.Services.AddOpenApi();
 builder.Services.AddMemoryCache();
 
 // Use snake_case JSON to match the extension API contract
@@ -77,7 +77,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    //app.MapOpenApi();
 }
 
 #if !DEBUG
