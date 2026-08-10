@@ -277,7 +277,8 @@ public sealed class TodayInfoViewModel : ViewModelBase
 
         string tithi = isEnglish ? _today.TithiEn : _today.TithiNp;
         string? firstEvent = _today.EventsNp.Length > 0 ? SelectLanguage(0, isEnglish) : null;
-        SummaryLine = firstEvent is null ? tithi : $"{tithi}, {firstEvent}";
+        SummaryLine = tithi; //only show tithi for now
+        //SummaryLine = firstEvent is null ? tithi : $"{tithi}, {firstEvent}";
 
         MiniCalendarWeekdayHeaders = isEnglish ? EnglishWeekdayHeaders : NepaliWeekdayHeaders;
         OnPropertyChanged(nameof(MiniCalendarWeekdayHeaders));
