@@ -1,120 +1,113 @@
 import { useState, useEffect, useRef } from 'react';
-import {
-  calendarCache,
-  type CalendarResponse,
-  type CalendarEvent,
-} from '../utils/storage';
-import { fetchCalendar } from '../utils/api';
+import type { CalendarMonth, CalendarResponse, UserSettings } from '../utils/storage';
+import { findTodayInCalendar, formatNumber } from '../utils/nepalDate';
 
-const DOW_NE = ['आइ', 'सो', 'मं', 'बु', 'बि', 'शु', 'श'];
-const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TOTAL_CELLS = 42; // 6 rows × 7 cols — always fixed
+const TOTAL_CELLS = 42; // 6 rows × 7 cols, so the panel never changes height
+const SATURDAY = 6;
+
+const TEXT = {
+  en: {
+    locale: 'en-US',
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    calendar: 'Nepali calendar',
+    today: 'Today',
+    previous: 'Previous month',
+    next: 'Next month',
+    holiday: 'Public holiday',
+    holidays: 'Public holidays this month',
+    noHolidays: 'No public holidays listed for this month.',
+    noEvents: 'No events on this day.',
+    failed: "The calendar couldn't load. Check your connection, then open it again.",
+  },
+  ne: {
+    locale: 'ne-NP',
+    weekdays: ['आइत', 'सोम', 'मंगल', 'बुध', 'बिही', 'शुक्र', 'शनि'],
+    calendar: 'नेपाली पात्रो',
+    today: 'आज',
+    previous: 'अघिल्लो महिना',
+    next: 'अर्को महिना',
+    holiday: 'सार्वजनिक बिदा',
+    holidays: 'यस महिनाका सार्वजनिक बिदा',
+    noHolidays: 'यस महिनाको सार्वजनिक बिदा सूचीमा छैन।',
+    noEvents: 'यस दिन कुनै कार्यक्रम छैन।',
+    failed: 'पात्रो लोड भएन। इन्टरनेट जाँचेर फेरि खोल्नुहोस्।',
+  },
+} as const;
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  todayYear: number;
-  todayMonth: number;
-  todayDay: number;
+  calendar: CalendarResponse | null;
+  hasFailed: boolean;
+  language: UserSettings['dateLanguage'];
 }
 
-// Parse en_start via UTC to avoid timezone-offset bugs
-function getEnDate(enStart: string, bsDay: number): { day: number; month: string; isMonthStart: boolean } {
-  const [y, m, d] = enStart.split('-').map(Number);
-  const utc = new Date(Date.UTC(y, m - 1, d + bsDay - 1));
-  const day = utc.getUTCDate();
-  const isMonthStart = day === 1;
-  return { day, month: EN_MONTHS[utc.getUTCMonth()], isMonthStart };
+// Kept in UTC so the user's own timezone can't shift the day
+function getEnglishDate(month: CalendarMonth, day: number): Date {
+  const date = new Date(`${month.en_start}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + day - 1);
+  return date;
 }
 
-export function CalendarWidget({ isOpen, onClose, todayYear, todayMonth, todayDay }: Props) {
-  const [data, setData] = useState<CalendarResponse | null>(null);
-  const [loading, setLoading] = useState(false);
+function isPublicHoliday(month: CalendarMonth, day: number): boolean {
+  return month.events[String(day)]?.some((event) => event.pub) ?? false;
+}
+
+export function CalendarWidget({ isOpen, onClose, calendar, hasFailed, language }: Props) {
   const [monthIdx, setMonthIdx] = useState(0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Fetch calendar on first open
+  const text = TEXT[language];
+  const today = calendar ? findTodayInCalendar(calendar.months) : null;
+  const month = calendar?.months[monthIdx];
+
+  const showToday = () => {
+    setMonthIdx(today?.monthIdx ?? 0);
+    setSelectedDay(today?.day ?? null);
+  };
+
   useEffect(() => {
-    if (!isOpen || data) return;
+    if (isOpen) showToday();
+  }, [isOpen, calendar]);
 
-    (async () => {
-      setLoading(true);
-      try {
-        const cached = await calendarCache.getValue();
-        if (cached) {
-          const ttlMs = cached.data.cache_ttl_seconds * 1000;
-          if (Date.now() - cached.cachedAt < ttlMs) {
-            setData(cached.data);
-            setLoading(false);
-            return;
-          }
-        }
-        const fresh = await fetchCalendar();
-        await calendarCache.setValue({ data: fresh, cachedAt: Date.now() });
-        setData(fresh);
-      } catch {
-        // silently fail — widget stays empty
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [isOpen, data]);
-
-  // Reset to current month when re-opened
-  useEffect(() => {
-    if (isOpen) {
-      setMonthIdx(0);
-      setSelectedDay(null);
-    }
-  }, [isOpen]);
-
-  // Close on outside click
+  // Close on Escape or a click outside
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    const handlePointer = (e: MouseEvent) => {
+      const target = e.target as Element;
+      // The toggle button closes the panel itself
+      if (ref.current?.contains(target) || target.closest('[data-calendar-toggle]')) return;
+      onClose();
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('mousedown', handlePointer);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handlePointer);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, [isOpen, onClose]);
 
-  const month = data?.months[monthIdx];
-  const selectedEvents: CalendarEvent[] = month && selectedDay
-    ? (month.events[String(selectedDay)] ?? [])
-    : [];
-
-  const handleDayClick = (day: number) => {
-    if (!month) return;
-    const hasEvents = !!month.events[String(day)];
-    if (!hasEvents) { setSelectedDay(null); return; }
-    setSelectedDay(prev => prev === day ? null : day);
-  };
-
   const goTo = (delta: number) => {
-    setMonthIdx(i => i + delta);
+    setMonthIdx((idx) => idx + delta);
     setSelectedDay(null);
   };
-
-  const canPrev = monthIdx > 0;
-  const canNext = data ? monthIdx < data.months.length - 1 : false;
-
-  // Always 42 cells: leading empties + days + trailing empties
-  const cells = month
-    ? [
-        ...Array.from({ length: month.start }, (_, i) => ({ type: 'empty' as const, key: `e${i}` })),
-        ...Array.from({ length: month.days }, (_, i) => ({ type: 'day' as const, day: i + 1, key: `d${i + 1}` })),
-        ...Array.from({ length: Math.max(0, TOTAL_CELLS - month.start - month.days) }, (_, i) => ({ type: 'empty' as const, key: `t${i}` })),
-      ]
-    : [];
 
   return (
     <div
       ref={ref}
       className={`calendar-widget${isOpen ? ' calendar-widget--open' : ''}`}
-      aria-hidden={!isOpen}
+      role="dialog"
+      aria-label={text.calendar}
+      lang={language}
+      inert={!isOpen}
     >
-      {loading && (
+      {!month && (hasFailed ? (
+        <p className="cal-message" role="alert">{text.failed}</p>
+      ) : (
         <div className="cal-loading">
           <div className="skeleton cal-skeleton-header" />
           <div className="cal-skeleton-grid">
@@ -123,82 +116,135 @@ export function CalendarWidget({ isOpen, onClose, todayYear, todayMonth, todayDa
             ))}
           </div>
         </div>
-      )}
+      ))}
 
-      {!loading && month && (
+      {calendar && month && (
         <>
-          {/* Header */}
           <div className="cal-header">
+            <h2 className="cal-title" aria-live="polite">
+              {language === 'ne' ? month.nn : month.n}{' '}
+              <span className="cal-year">{formatNumber(month.y, language)}</span>
+            </h2>
+            {today && today.monthIdx !== monthIdx && (
+              <button className="cal-today-btn" onClick={showToday}>{text.today}</button>
+            )}
             <button
               className="cal-nav-btn"
               onClick={() => goTo(-1)}
-              disabled={!canPrev}
-              aria-label="Previous month"
+              disabled={monthIdx === 0}
+              aria-label={text.previous}
             >
               ‹
             </button>
-            <div className="cal-title">
-              <span className="cal-month-name">{month.nn}</span>
-              <span className="cal-year">{month.y}</span>
-            </div>
             <button
               className="cal-nav-btn"
               onClick={() => goTo(1)}
-              disabled={!canNext}
-              aria-label="Next month"
+              disabled={monthIdx === calendar.months.length - 1}
+              aria-label={text.next}
             >
               ›
             </button>
           </div>
 
-          {/* Grid — always 6 rows */}
           <div className="cal-grid">
-            {DOW_NE.map(d => (
-              <div key={d} className="cal-dow">{d}</div>
+            {text.weekdays.map((weekday, i) => (
+              <div key={weekday} className={`cal-dow${i === SATURDAY ? ' cal-dow--off' : ''}`}>
+                {weekday}
+              </div>
             ))}
-            {cells.map(cell => {
-              if (cell.type === 'empty') return <div key={cell.key} className="cal-day cal-day--empty" />;
-              const { day } = cell;
-              const isToday = month.y === todayYear && month.m === todayMonth && day === todayDay;
-              const hasEvents = !!month.events[String(day)];
+            {Array.from({ length: TOTAL_CELLS }, (_, cell) => {
+              const day = cell - month.start + 1;
+              if (day < 1 || day > month.days) return <div key={cell} className="cal-day" />;
+
+              const date = getEnglishDate(month, day);
+              const enDay = date.getUTCDate();
+              const isHoliday = isPublicHoliday(month, day);
+              const isToday = today?.monthIdx === monthIdx && today.day === day;
               const isSelected = selectedDay === day;
-              const { day: enDay, month: enMonth, isMonthStart } = getEnDate(month.en_start, day);
               return (
                 <button
-                  key={cell.key}
+                  key={cell}
                   className={[
                     'cal-day',
+                    isHoliday || cell % 7 === SATURDAY ? 'cal-day--off' : '',
                     isToday ? 'cal-day--today' : '',
-                    hasEvents ? 'cal-day--has-events' : '',
                     isSelected ? 'cal-day--selected' : '',
                   ].filter(Boolean).join(' ')}
-                  onClick={() => handleDayClick(day)}
+                  onClick={() => setSelectedDay(isSelected ? null : day)}
                   aria-pressed={isSelected}
+                  aria-current={isToday ? 'date' : undefined}
+                  aria-label={[
+                    formatNumber(day, language),
+                    date.toLocaleDateString(text.locale, { dateStyle: 'full', timeZone: 'UTC' }),
+                    isHoliday ? text.holiday : '',
+                  ].filter(Boolean).join(', ')}
                 >
-                  <span className="cal-day-bs">{day}</span>
-                  <span className={`cal-day-en${isMonthStart ? ' cal-day-en--new-month' : ''}`}>
-                    {isMonthStart ? `${enDay} ${enMonth}` : enDay}
+                  <span className="cal-day-bs">{formatNumber(day, language)}</span>
+                  <span className="cal-day-en">
+                    {enDay === 1
+                      ? date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+                      : enDay}
                   </span>
-                  {hasEvents && <span className="cal-event-dot" aria-hidden="true" />}
+                  {month.events[String(day)] && <span className="cal-event-dot" aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
 
-          {/* Event panel — fixed max-height with scroll */}
-          <div className={`cal-events-panel${selectedEvents.length > 0 ? ' cal-events-panel--open' : ''}`}>
-            {selectedEvents.map((e, i) => (
-              <div key={i} className="cal-event-row">
-                {e.type === 'national' && <span className="cal-event-badge">🇳🇵</span>}
-                <div className="cal-event-names">
-                  <span className="cal-event-ne">{e.ne}</span>
-                  <span className="cal-event-en">{e.en}</span>
-                </div>
-              </div>
-            ))}
+          <div className="cal-details" tabIndex={0} role="region" aria-live="polite" aria-label={text.calendar}>
+            {selectedDay
+              ? <DayDetails month={month} day={selectedDay} language={language} />
+              : <MonthHolidays month={month} language={language} />}
           </div>
         </>
       )}
     </div>
+  );
+}
+
+interface DetailsProps {
+  month: CalendarMonth;
+  language: UserSettings['dateLanguage'];
+}
+
+function DayDetails({ month, day, language }: DetailsProps & { day: number }) {
+  const text = TEXT[language];
+  const events = month.events[String(day)] ?? [];
+  const date = getEnglishDate(month, day)
+    .toLocaleDateString('en-US', { dateStyle: 'full', timeZone: 'UTC' });
+
+  return (
+    <>
+      <p className="cal-details-title">
+        {language === 'ne' ? month.nn : month.n} {formatNumber(day, language)}
+        {isPublicHoliday(month, day) && <span className="cal-holiday-tag">{text.holiday}</span>}
+      </p>
+      <p className="cal-details-sub">{date}</p>
+      {events.length === 0 && <p className="cal-details-sub">{text.noEvents}</p>}
+      <ul className="cal-events">
+        {events.map((event) => <li key={event.en}>{event[language]}</li>)}
+      </ul>
+    </>
+  );
+}
+
+function MonthHolidays({ month, language }: DetailsProps) {
+  const text = TEXT[language];
+  const days = Array.from({ length: month.days }, (_, i) => i + 1)
+    .filter((day) => isPublicHoliday(month, day));
+
+  if (days.length === 0) return <p className="cal-details-sub">{text.noHolidays}</p>;
+  return (
+    <>
+      <p className="cal-details-title">{text.holidays}</p>
+      <ul className="cal-events">
+        {days.map((day) => (
+          <li key={day}>
+            <span className="cal-event-day">{formatNumber(day, language)}</span>
+            {month.events[String(day)].find((event) => event.pub)?.[language]}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

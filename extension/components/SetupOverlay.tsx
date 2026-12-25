@@ -1,32 +1,29 @@
-import { useState, useRef } from 'react';
-import type { UserSettings } from '../utils/storage';
-import { userSettings } from '../utils/storage';
+import { useState } from 'react';
+import { userSettings, type UserSettings } from '../utils/storage';
+import type { Place } from '../utils/places';
+import { PlaceSearch } from './PlaceSearch';
 
 interface SetupOverlayProps {
+  settings: UserSettings;
+  onLanguageChange: (language: UserSettings['dateLanguage']) => void;
   onComplete: (settings: UserSettings) => void;
 }
 
-export function SetupOverlay({ onComplete }: SetupOverlayProps) {
+const LANGUAGES = [
+  { value: 'en', label: 'English' },
+  { value: 'ne', label: 'नेपाली' },
+] as const;
+
+export function SetupOverlay({ settings, onLanguageChange, onComplete }: SetupOverlayProps) {
   const [name, setName] = useState('');
-  const [error, setError] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [place, setPlace] = useState<Place | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError('Please enter your name.');
-      inputRef.current?.focus();
-      return;
-    }
-    if (trimmed.length > 40) {
-      setError('Name must be 40 characters or fewer.');
-      return;
-    }
-
     const updated: UserSettings = {
-      ...userSettings.fallback!,
-      name: trimmed,
+      ...settings,
+      ...(place && { city: place.name, latitude: place.latitude, longitude: place.longitude }),
+      name: name.trim(),
       isSetupComplete: true,
     };
     await userSettings.setValue(updated);
@@ -34,45 +31,71 @@ export function SetupOverlay({ onComplete }: SetupOverlayProps) {
   };
 
   return (
-    <div className="setup-overlay" role="dialog" aria-modal="true" aria-label="Setup">
-      <div className="setup-card">
-        <div className="setup-header">
-          <h1 className="setup-logo">Namaskar</h1>
-          <p className="setup-tagline" lang="ne">तपाईंको नेपाल, हरेक नयाँ ट्याबमा।</p>
-          <p className="setup-subtitle">Your Nepal, every new tab.</p>
-        </div>
+    <section className="setup-panel" aria-labelledby="setup-title">
+      <h1 id="setup-title" className="setup-title">Namaskar</h1>
+      <p className="setup-intro">
+        A new photo of Nepal every day, with today's Nepali date, festivals and weather.
+      </p>
 
-        <form onSubmit={handleSubmit} className="setup-form" noValidate>
+      <form onSubmit={handleSubmit} className="setup-form">
+        <div className="setup-field">
           <label htmlFor="setup-name" className="setup-label">
-            What should we call you?
+            Your name <span className="setup-optional">(optional)</span>
           </label>
           <input
             id="setup-name"
-            ref={inputRef}
             type="text"
-            className={`setup-input${error ? ' setup-input--error' : ''}`}
-            placeholder="Enter your name"
+            className="setup-input"
             value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (error) setError('');
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.form?.requestSubmit();
-            }}
+            onChange={(e) => setName(e.target.value)}
             maxLength={40}
             autoFocus
             autoComplete="off"
             spellCheck={false}
+            aria-describedby="setup-name-hint"
           />
-          {error && (
-            <p className="setup-error" role="alert">{error}</p>
-          )}
-          <button type="submit" className="setup-btn">
-            Get Started
-          </button>
-        </form>
-      </div>
-    </div>
+          <p id="setup-name-hint" className="setup-hint">
+            Used in your greeting. It stays on this device.
+          </p>
+        </div>
+
+        <div className="setup-field">
+          <label htmlFor="setup-place" className="setup-label">
+            Weather location <span className="setup-optional">(optional)</span>
+          </label>
+          <PlaceSearch
+            id="setup-place"
+            inputClassName="setup-input"
+            onSelect={setPlace}
+            onClear={() => setPlace(null)}
+          />
+          <p className="setup-hint" aria-live="polite">
+            {place
+              ? `✓ Weather will show for ${place.name}.`
+              : `Shows ${settings.city} unless you pick a place.`}
+          </p>
+        </div>
+
+        <fieldset className="setup-field">
+          <legend className="setup-label">Show dates in</legend>
+          <div className="setup-choices">
+            {LANGUAGES.map(({ value, label }) => (
+              <label key={value} className="setup-choice" lang={value}>
+                <input
+                  type="radio"
+                  name="language"
+                  value={value}
+                  checked={settings.dateLanguage === value}
+                  onChange={() => onLanguageChange(value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <button type="submit" className="setup-btn">Start using Namaskar</button>
+      </form>
+    </section>
   );
 }

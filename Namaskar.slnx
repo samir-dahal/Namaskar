@@ -1,4 +1,3 @@
 <Solution>
   <Project Path="Namaskar.Api/Namaskar.Api.csproj" />
-  <Project Path="Namaskar.Widget/Namaskar.Widget.csproj" />
 </Solution>

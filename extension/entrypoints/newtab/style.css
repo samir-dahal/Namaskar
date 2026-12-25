@@ -31,8 +31,10 @@
   --font: 'Hind', 'Nirmala UI', 'Segoe UI', system-ui, sans-serif;
 
   --c-text: #ffffff;
-  --c-muted: rgba(255, 255, 255, 0.62);
+  --c-muted: rgba(255, 255, 255, 0.72);
   --c-accent: #ffd97d;
+  --c-holiday: #ff9d94;
+  --c-panel: rgba(13, 22, 32, 0.8);
   --c-body-bg: #101820;
 
   --shadow-text: 0 2px 28px rgba(0, 0, 0, 0.90), 0 1px 6px rgba(0, 0, 0, 0.75);
@@ -142,7 +144,7 @@ body {
 .greeting {
   font-size: clamp(1rem, 1.6vw, 1.3rem);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.02em;
   text-shadow: var(--shadow-sm);
   margin-bottom: 0.5rem;
@@ -151,7 +153,7 @@ body {
 
 .greeting-name {
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.82);
+  color: #fff;
 }
 
 /* ─── Hero BS date — the big number (Windows clock equivalent) ───────── */
@@ -185,14 +187,14 @@ body {
   margin-top: 0.85rem;
   font-size: clamp(0.78rem, 1.25vw, 0.92rem);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.82);
   letter-spacing: 0.01em;
   text-shadow: var(--shadow-sm);
   line-height: 1.55;
 }
 
 .meta-tithi {
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .meta-sep {
@@ -208,6 +210,14 @@ body {
   opacity: 0.4;
   margin: 0 0.2em;
   color: rgba(255, 255, 255, 0.5);
+}
+
+/* One quiet line; the photo stays the focus */
+.next-holiday {
+  margin-top: 0.2rem;
+  font-size: clamp(0.78rem, 1.25vw, 0.92rem);
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: var(--shadow-sm);
 }
 
 /* ─── Skeleton shimmer ──────────────────────────────────────────────── */
@@ -276,17 +286,17 @@ body {
 }
 
 .weather-city {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.82);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-align: right;
 }
 
 .weather-offline {
-  font-size: 0.62rem;
-  color: rgba(255, 255, 255, 0.38);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.72);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -312,9 +322,9 @@ body {
 
 /* ─── Photo attribution ─────────────────────────────────────────────── */
 .attr-location {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(255, 255, 255, 0.78);
   text-shadow: var(--shadow-sm);
   letter-spacing: 0.01em;
 }
@@ -325,9 +335,9 @@ body {
 }
 
 .attr-link {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.72);
   text-shadow: var(--shadow-sm);
   text-decoration: none;
   letter-spacing: 0.01em;
@@ -335,13 +345,13 @@ body {
 }
 
 .attr-link:hover {
-  color: rgba(255, 255, 255, 0.72);
+  color: #fff;
 }
 
 .offline-badge {
   font-size: 0.68rem;
   font-weight: 600;
-  color: rgba(255, 200, 200, 0.62);
+  color: rgba(255, 200, 200, 0.9);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-shadow: var(--shadow-sm);
@@ -352,12 +362,12 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-btn);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.22);
-  color: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(0, 0, 0, 0.32);
+  color: rgba(255, 255, 255, 0.88);
   cursor: pointer;
   text-decoration: none;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
@@ -389,234 +399,240 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* ─── Setup overlay ─────────────────────────────────────────────────── */
-.setup-overlay {
+/* ─── Panels: calendar and setup share one surface, clear of the photo ── */
+.calendar-widget,
+.setup-panel {
   position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10, 16, 26, 0.88);
-  backdrop-filter: blur(28px) saturate(120%);
-  -webkit-backdrop-filter: blur(28px) saturate(120%);
+  right: 1.75rem;
+  background: var(--c-panel);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+
+/* ─── Setup ─────────────────────────────────────────────────────────── */
+.setup-panel {
+  bottom: 1.75rem;
+  width: min(360px, calc(100vw - 3.5rem));
+  max-height: calc(100vh - 3.5rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  padding: 1.75rem;
   z-index: 20;
 }
 
-.setup-card {
-  width: min(420px, 92vw);
-  padding: 2.75rem 2.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
-  text-align: center;
-}
-
-.setup-header {
-  margin-bottom: 2rem;
-}
-
-.setup-logo {
-  font-size: 2.25rem;
+.setup-title {
+  font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #fff;
-  margin-bottom: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-.setup-tagline {
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
-  margin-bottom: 0.3rem;
+.setup-intro {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
   line-height: 1.5;
-}
-
-.setup-subtitle {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.42);
-  letter-spacing: 0.02em;
+  color: var(--c-muted);
 }
 
 .setup-form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  text-align: left;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.setup-field {
+  border: none;
+  min-width: 0;
 }
 
 .setup-label {
+  display: block;
+  margin-bottom: 0.4rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+}
+
+.setup-optional {
+  font-weight: 400;
+  color: var(--c-muted);
 }
 
 .setup-input {
   width: 100%;
-  padding: 0.75rem 1rem;
+  height: 44px;
+  padding: 0 0.85rem;
   font-family: var(--font);
   font-size: 1rem;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-  outline: none;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  color: var(--c-text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
   caret-color: var(--c-accent);
 }
 
-.setup-input::placeholder {
-  color: rgba(255, 255, 255, 0.32);
-}
-
-.setup-input:focus {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.10);
-}
-
-.setup-input--error {
-  border-color: rgba(255, 120, 120, 0.5);
-}
-
-.setup-error {
+.setup-hint {
+  margin-top: 0.4rem;
   font-size: 0.8rem;
-  color: rgba(255, 160, 160, 0.9);
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+
+.setup-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.setup-choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.setup-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.setup-choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.setup-choice input:checked + span {
+  color: var(--c-accent);
+  font-weight: 600;
+  background: rgba(255, 217, 125, 0.14);
+  border-color: var(--c-accent);
 }
 
 .setup-btn {
-  margin-top: 0.5rem;
-  padding: 0.8rem 1.5rem;
+  height: 46px;
   font-family: var(--font);
   font-size: 1rem;
   font-weight: 600;
   color: #0d1b2a;
   background: var(--c-accent);
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
-  letter-spacing: 0.01em;
-  transition: opacity 0.18s ease, transform 0.12s ease;
+  transition: background 0.15s ease;
 }
 
 .setup-btn:hover {
-  opacity: 0.92;
+  background: #ffe5a6;
 }
 
-.setup-btn:active {
-  transform: scale(0.98);
+/* No room beside the panel: the date returns once setup is done */
+@media (max-width: 860px) {
+  .content-block:has(~ .setup-panel) {
+    display: none;
+  }
 }
 
-/* ─── Calendar widget ───────────────────────────────────────────────── */
+/* ─── Calendar ──────────────────────────────────────────────────────── */
 .calendar-widget {
-  position: fixed;
   bottom: 4.75rem;
-  right: 1.75rem;
-  width: 288px;
+  width: 320px;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  padding: 0.75rem;
   z-index: 11;
 
-  /* Liquid glass */
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-    0 20px 60px rgba(0, 0, 0, 0.48);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  overflow: hidden;
-
-  /* Entry animation */
   opacity: 0;
-  transform: translateY(10px) scale(0.97);
-  transform-origin: bottom right;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-}
-
-/* Subtle top-edge highlight for the glass depth */
-.calendar-widget::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.10) 0%, transparent 65%);
-  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
 }
 
 .calendar-widget--open {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
+  visibility: visible;
+  transform: none;
 }
 
-/* ─── Header ─────────────────────────────────────────────────────────── */
 .cal-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 0.85rem 0.5rem;
+  gap: 0.35rem;
+  height: 36px;
+  margin-bottom: 0.35rem;
+  padding-left: 0.5rem;
 }
 
 .cal-title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45em;
-}
-
-.cal-month-name {
-  font-size: 0.95rem;
+  flex: 1;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: #fff;
-  letter-spacing: 0.01em;
 }
 
 .cal-year {
-  font-size: 0.78rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--c-muted);
+}
+
+.cal-nav-btn,
+.cal-today-btn {
+  height: 32px;
+  font-family: var(--font);
+  color: var(--c-text);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .cal-nav-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 1.1rem;
+  width: 32px;
+  font-size: 1.35rem;
   line-height: 1;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.cal-nav-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+.cal-today-btn {
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--c-accent);
+}
+
+.cal-nav-btn:hover:not(:disabled),
+.cal-today-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .cal-nav-btn:disabled {
-  opacity: 0.25;
+  opacity: 0.3;
   cursor: default;
 }
 
-/* ─── Grid ───────────────────────────────────────────────────────────── */
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 2px;
-  padding: 0 0.6rem 0.6rem;
 }
 
 .cal-dow {
-  font-size: 0.62rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.38);
+  padding: 0.2rem 0;
+  font-size: 0.75rem;
   text-align: center;
-  padding: 0.25rem 0;
-  letter-spacing: 0.02em;
+  color: var(--c-muted);
+}
+
+.cal-dow--off {
+  color: var(--c-holiday);
 }
 
 .cal-day {
@@ -625,172 +641,132 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 38px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  cursor: default;
-  transition: background 0.12s ease, color 0.12s ease;
-  gap: 1px;
+  gap: 2px;
+  height: 40px;
   font-family: var(--font);
+  color: var(--c-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+button.cal-day {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+button.cal-day:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .cal-day-bs {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.95rem;
+  font-weight: 500;
   line-height: 1;
 }
 
 .cal-day-en {
-  font-size: 0.55rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.28);
+  font-size: 0.65rem;
   line-height: 1;
-  letter-spacing: 0.01em;
+  color: var(--c-muted);
 }
 
-.cal-day-en--new-month {
-  color: rgba(255, 255, 255, 0.45);
-  font-weight: 500;
-}
-
-.cal-day--empty {
-  pointer-events: none;
-}
-
-.cal-day--has-events {
-  cursor: pointer;
-}
-
-.cal-day--has-events .cal-day-bs {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.cal-day--has-events:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.cal-day--today {
-  background: rgba(255, 217, 125, 0.18);
-  border: 1px solid rgba(255, 217, 125, 0.35);
-}
-
-.cal-day--today .cal-day-bs {
-  color: var(--c-accent);
-  font-weight: 600;
-}
-
-.cal-day--today .cal-day-en {
-  color: rgba(255, 217, 125, 0.5);
-}
-
-.cal-day--today:hover {
-  background: rgba(255, 217, 125, 0.25);
+/* Saturdays and public holidays, red as on a printed Nepali calendar */
+.cal-day--off .cal-day-bs {
+  color: var(--c-holiday);
 }
 
 .cal-day--selected {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
-.cal-day--selected .cal-day-bs {
-  color: #fff;
+button.cal-day--today {
+  background: var(--c-accent);
 }
 
-.cal-day--selected.cal-day--today {
-  background: rgba(255, 217, 125, 0.28);
+.cal-day--today .cal-day-bs,
+.cal-day--today .cal-day-en {
+  color: #0d1b2a;
 }
 
-/* Event dot */
+.cal-day--today.cal-day--off .cal-day-bs {
+  color: #a3161f;
+}
+
 .cal-event-dot {
-  display: block;
-  width: 3px;
-  height: 3px;
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: var(--c-accent);
-  opacity: 0.8;
-  position: absolute;
-  bottom: 3px;
 }
 
-/* ─── Event panel — fixed cap with scroll ────────────────────────────── */
-.cal-events-panel {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.22s ease, padding 0.22s ease;
-  border-top: 0px solid rgba(255, 255, 255, 0.08);
+.cal-day--today .cal-event-dot {
+  background: #0d1b2a;
 }
 
-.cal-events-panel--open {
-  max-height: 100px;  /* ~2.5 events visible; scroll for more */
+/* Fixed height, so the month buttons never move while browsing */
+.cal-details {
+  height: 112px;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.5rem 0;
   overflow-y: auto;
-  padding: 0.55rem 0.9rem 0.7rem;
-  border-top-width: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* Thin scrollbar inside glass panel */
-.cal-events-panel--open::-webkit-scrollbar {
-  width: 3px;
-}
-
-.cal-events-panel--open::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.cal-events-panel--open::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 2px;
-}
-
-.cal-event-row {
+.cal-details-title {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.3rem 0;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.cal-event-row + .cal-event-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.cal-event-badge {
+.cal-holiday-tag {
   font-size: 0.75rem;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.cal-event-names {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.cal-event-ne {
-  font-size: 0.82rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
-  line-height: 1.3;
+  color: var(--c-holiday);
 }
 
-.cal-event-en {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.42);
-  letter-spacing: 0.01em;
+.cal-details-sub {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--c-muted);
 }
 
-/* ─── Loading skeleton inside calendar ───────────────────────────────── */
+.cal-events {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  list-style: none;
+}
+
+.cal-event-day {
+  display: inline-block;
+  width: 1.75rem;
+  color: var(--c-holiday);
+}
+
+.cal-message {
+  padding: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .cal-loading {
-  padding: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
 .cal-skeleton-header {
+  width: 50%;
   height: 1.4rem;
-  width: 60%;
-  border-radius: 6px;
-  margin: 0 auto;
 }
 
 .cal-skeleton-grid {
@@ -801,5 +777,19 @@ body {
 
 .cal-skeleton-cell {
   height: 38px;
-  border-radius: 6px;
+}
+
+/* ─── Accessibility ─────────────────────────────────────────────────── */
+:focus-visible,
+.setup-choice input:focus-visible + span {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,4 +1,5 @@
-﻿import type { DailyResponse } from '../utils/storage';
+﻿import type { CalendarMonth, DailyResponse } from '../utils/storage';
+import { findNextHoliday, formatNumber } from '../utils/nepalDate';
 
 interface DateDisplayProps {
   greeting: string;
@@ -6,6 +7,8 @@ interface DateDisplayProps {
   nepaliDate: DailyResponse['nepali_date'] | null;
   gregorianDate: DailyResponse['gregorian_date'] | null;
   events: DailyResponse['events'];
+  /** Months to search for the next holiday; empty hides the line. */
+  holidayMonths: CalendarMonth[];
   showTithi: boolean;
   dateLanguage: 'en' | 'ne';
   isLoading: boolean;
@@ -19,12 +22,25 @@ function formatBsDateNe(nd: DailyResponse['nepali_date']): string {
   return `${nd.month_name_ne} ${nd.day_ne}, ${nd.year_ne}`;
 }
 
+function formatNextHoliday(months: CalendarMonth[], language: 'en' | 'ne'): string | null {
+  const next = findNextHoliday(months);
+  if (!next) return null;
+
+  const { event, daysAway } = next;
+  if (language === 'ne') {
+    const when = daysAway === 1 ? 'भोलि' : `${formatNumber(daysAway, 'ne')} दिनमा`;
+    return `अर्को बिदा: ${event.ne}, ${when}`;
+  }
+  return `Next holiday: ${event.en} ${daysAway === 1 ? 'tomorrow' : `in ${daysAway} days`}`;
+}
+
 export function GlassCard({
   greeting,
   name,
   nepaliDate,
   gregorianDate,
   events,
+  holidayMonths,
   showTithi,
   dateLanguage,
   isLoading,
@@ -33,6 +49,7 @@ export function GlassCard({
   const hasEvents = events.length > 0;
   const hasTithi = showTithi && (isNe ? nepaliDate?.tithi_ne : nepaliDate?.tithi_en);
   const hasMeta = hasTithi || hasEvents;
+  const nextHoliday = formatNextHoliday(holidayMonths, dateLanguage);
 
   return (
     <div className="date-display" role="main">
@@ -80,6 +97,8 @@ export function GlassCard({
           )}
         </div>
       )}
+
+      {nextHoliday && <p className="next-holiday" lang={dateLanguage}>{nextHoliday}</p>}
     </div>
   );
 }

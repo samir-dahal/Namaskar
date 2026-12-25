@@ -1,6 +1,6 @@
 {
   "name": "namaskar",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "wxt --browser edge",
@@ -10,6 +10,7 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip --browser firefox",
     "typecheck": "tsc --noEmit",
+    "test": "node --test utils/*.test.ts",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
