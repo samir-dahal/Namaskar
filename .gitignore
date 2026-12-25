@@ -398,3 +398,6 @@ FodyWeavers.xsd
 Skills
 /Namaskar.Api/appsettings.Development.json
 /Namaskar.Api/appsettings.json
+
+# Windows desktop widget, kept locally only
+Namaskar.Widget/
