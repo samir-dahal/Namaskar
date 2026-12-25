@@ -1,4 +1,5 @@
 import { storage } from "wxt/utils/storage";
+import { getNepalToday } from "./nepalDate";
 
 export interface UserSettings {
   name: string;
@@ -7,6 +8,8 @@ export interface UserSettings {
   longitude: number;
   showWeather: boolean;
   showTithi: boolean;
+  showNextHoliday: boolean;
+  showBadge: boolean;
   dateLanguage: "en" | "ne";
   isSetupComplete: boolean;
 }
@@ -95,11 +98,18 @@ export const userSettings = storage.defineItem<UserSettings>(
       longitude: 85.324,
       showWeather: true,
       showTithi: true,
+      showNextHoliday: true,
+      showBadge: true,
       dateLanguage: "en" as const,
       isSetupComplete: false,
     },
   },
 );
+
+/** Reads settings, filling in options added since they were last saved. */
+export async function getSettings(): Promise<UserSettings> {
+  return { ...userSettings.fallback, ...(await userSettings.getValue()) };
+}
 
 export const dailyCache = storage.defineItem<DailyCache | null>(
   "local:dailyCache",
@@ -113,4 +123,12 @@ export const calendarCache = storage.defineItem<CalendarCache | null>(
   { fallback: null },
 );
 
-export const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+/** Fresh means under an hour old and still the same day in Nepal. */
+export function isDailyFresh({ cachedAt }: DailyCache): boolean {
+  return (
+    Date.now() - cachedAt < CACHE_TTL_MS &&
+    getNepalToday(cachedAt) === getNepalToday()
+  );
+}

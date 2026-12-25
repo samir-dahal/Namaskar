@@ -62,6 +62,7 @@ export function BottomBar({
           className={`icon-btn${isCalendarOpen ? ' icon-btn--active' : ''}`}
           onClick={onCalendarToggle}
           title="Calendar"
+          data-calendar-toggle
           aria-label="Toggle calendar"
           aria-pressed={isCalendarOpen}
         >

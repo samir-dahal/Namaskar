@@ -10,6 +10,7 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip --browser firefox",
     "typecheck": "tsc --noEmit",
+    "test": "node --test utils/*.test.ts",
     "postinstall": "wxt prepare"
   },
   "dependencies": {

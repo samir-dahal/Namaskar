@@ -135,7 +135,7 @@
             </p>
             <ul>
                 <li>No names, email addresses, or account identifiers are collected.</li>
-                <li>No browsing history, search queries, or page visit data are collected.</li>
+                <li>No browsing history, web search queries, or page visit data are collected.</li>
                 <li>No keystroke or click-stream analytics are recorded.</li>
                 <li>No crash reports or telemetry are sent anywhere.</li>
             </ul>
@@ -152,8 +152,8 @@
                 <li><strong>Display name</strong> — an optional first name shown in the greeting (e.g. "Good morning,
                     Sita.").</li>
                 <li><strong>City name</strong> — the city you enter for weather display.</li>
-                <li><strong>Geographic coordinates</strong> — latitude and longitude derived from the city you choose
-                    during setup, used solely to fetch weather data.</li>
+                <li><strong>Geographic coordinates</strong> — latitude and longitude of the place you choose
+                    during setup or in Settings, used solely to fetch weather data.</li>
                 <li><strong>Preferences</strong> — language choice (English / Nepali), and toggles for the weather and
                     tithi widgets.</li>
                 <li><strong>Daily cache</strong> — a one-hour cached copy of the Nepali date, events, and background
@@ -164,7 +164,7 @@
 
         <section>
             <h2>Network requests</h2>
-            <p>The extension makes two types of outbound requests:</p>
+            <p>The extension makes three types of outbound requests:</p>
 
             <h3 style="font-size:1rem; font-weight:600; margin-top:1rem;">1. Namaskar API
                 (<code>namaskar.runasp.net</code>)</h3>
@@ -185,6 +185,15 @@
                 free, open-source weather service that requires no API key and
                 <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">does not
                     log or sell user data</a>. No other information is sent in this request.
+            </p>
+
+            <h3 style="font-size:1rem; font-weight:600; margin-top:1rem;">3. Open-Meteo place search
+                (<code>geocoding-api.open-meteo.com</code>)</h3>
+            <p>
+                When you type in the weather location search, during setup or in Settings, the
+                <strong>text you type in that box</strong> is sent to Open-Meteo to find matching
+                places. Searching is optional: you can keep the default city or enter coordinates
+                in Settings instead.
             </p>
         </section>
 
@@ -209,11 +218,6 @@
                 <li>
                     <strong><code>alarms</code></strong> — triggers a once-per-hour background
                     refresh of the daily data cache. No user-visible actions are taken.
-                </li>
-                <li>
-                    <strong><code>https://api.open-meteo.com/*</code></strong> — allows the
-                    weather request described above. This host permission is required by
-                    the browser to make cross-origin requests from an extension.
                 </li>
             </ul>
         </section>

@@ -1,0 +1,64 @@
+.place-search {
+  position: relative;
+}
+
+.place-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 4px;
+  color: #fff;
+  background: #1b2836;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.place-dropdown[hidden] {
+  display: none;
+}
+
+.place-message {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.place-list {
+  list-style: none;
+}
+
+.place-option {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.place-option[aria-selected='true'] {
+  background: rgba(255, 217, 125, 0.18);
+}
+
+.place-name,
+.place-region {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.place-region {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.place-search input::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}

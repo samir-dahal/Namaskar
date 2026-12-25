@@ -1,32 +1,55 @@
-import { storage } from 'wxt/utils/storage';
+import { fetchDaily } from '../utils/api';
+import { loadCalendar } from '../utils/calendar';
+import { findTodayInCalendar, formatNumber, getNextNepalMidnight } from '../utils/nepalDate';
+import { calendarCache, dailyCache, getSettings, userSettings } from '../utils/storage';
 
-const ALARM_NAME = 'hourlyRefresh';
-const CACHE_KEY = 'local:dailyCache' as const;
+const REFRESH_ALARM = 'hourlyRefresh';
+const MIDNIGHT_ALARM = 'nepalMidnight';
+const BADGE_COLOR = '#b3202c';
 
 export default defineBackground(() => {
-  // Pre-fetch on install and browser startup
-  browser.runtime.onInstalled.addListener(() => {
-    browser.alarms.create(ALARM_NAME, { periodInMinutes: 60 });
-    prefetch();
-  });
-
-  browser.runtime.onStartup.addListener(() => {
-    prefetch();
-  });
+  browser.runtime.onInstalled.addListener(start);
+  browser.runtime.onStartup.addListener(start);
 
   browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM_NAME) prefetch();
+    if (alarm.name === REFRESH_ALARM || alarm.name === MIDNIGHT_ALARM) refresh();
   });
+
+  userSettings.watch(updateBadge);
+  calendarCache.watch(updateBadge);
 });
 
-async function prefetch(): Promise<void> {
-  try {
-    const base = import.meta.env.VITE_API_BASE_URL as string;
-    const res = await fetch(`${base}/v1/daily`);
-    if (!res.ok) return;
-    const data = await res.json();
-    await storage.setItem(CACHE_KEY, { data, cachedAt: Date.now() });
-  } catch {
-    // Silently ignore — user will fetch on next tab open
+function start(): void {
+  browser.alarms.create(REFRESH_ALARM, { periodInMinutes: 60 });
+  browser.alarms.create(MIDNIGHT_ALARM, {
+    when: getNextNepalMidnight(),
+    periodInMinutes: 24 * 60,
+  });
+  refresh();
+}
+
+async function refresh(): Promise<void> {
+  // Failures are fine here: the new tab page fetches again when it opens
+  await Promise.allSettled([
+    fetchDaily().then((data) => dailyCache.setValue({ data, cachedAt: Date.now() })),
+    loadCalendar(),
+  ]);
+  await updateBadge();
+}
+
+/** Shows today's Nepali day on the toolbar icon. */
+async function updateBadge(): Promise<void> {
+  // Firefox builds use Manifest V2, which names this API browserAction
+  const action = browser.action ?? browser.browserAction;
+  const [settings, cached] = await Promise.all([getSettings(), calendarCache.getValue()]);
+  const today = cached && findTodayInCalendar(cached.data.months);
+
+  if (!settings.showBadge || !today) {
+    await action.setBadgeText({ text: '' });
+    return;
   }
+
+  await action.setBadgeBackgroundColor({ color: BADGE_COLOR });
+  await action.setBadgeTextColor?.({ color: '#ffffff' });
+  await action.setBadgeText({ text: formatNumber(today.day, settings.dateLanguage) });
 }
